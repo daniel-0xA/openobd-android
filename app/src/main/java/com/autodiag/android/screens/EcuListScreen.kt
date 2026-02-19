@@ -18,6 +18,7 @@ import com.autodiag.android.ui.theme.*
 
 data class EcuModule(val id: String, val name: String, val status: String)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EcuListScreen() {
     val modules = remember {
