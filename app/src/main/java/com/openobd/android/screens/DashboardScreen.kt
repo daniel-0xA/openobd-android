@@ -35,7 +35,6 @@ data class ActivityItem(
 @Composable
 fun DashboardScreen(
     onNavigateToDiagnostics: () -> Unit = {},
-    onNavigateToMaintenance: () -> Unit = {},
     onDisconnect: () -> Unit = {}
 ) {
     val scans = remember {

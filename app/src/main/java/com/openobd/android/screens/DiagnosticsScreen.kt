@@ -23,7 +23,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun DiagnosticsScreen() {
     var isScanning by remember { mutableStateOf(false) }
-    var progress by remember { mutableStateOf(0f) }
+    var progress by remember { mutableFloatStateOf(0f) }
     val systems = listOf("ECM", "TCM", "ABS", "SRS", "BCM", "BMS", "IPC", "TPMS")
 
     Scaffold(

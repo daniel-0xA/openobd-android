@@ -23,9 +23,9 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun LiveMetricsScreen() {
-    var rpm by remember { mutableStateOf(850f) }
-    var temp by remember { mutableStateOf(92f) }
-    var voltage by remember { mutableStateOf(14.2f) }
+    var rpm by remember { mutableFloatStateOf(850f) }
+    var temp by remember { mutableFloatStateOf(92f) }
+    var voltage by remember { mutableFloatStateOf(14.2f) }
 
     // Mock data simulation
     LaunchedEffect(Unit) {

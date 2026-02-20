@@ -25,7 +25,7 @@ import com.openobd.android.ui.theme.*
 fun SettingsScreen() {
     var unitsImperial by remember { mutableStateOf(false) }
     var darkMode by remember { mutableStateOf(true) }
-    var vehicleIndex by remember { mutableStateOf(0) }
+    var vehicleIndex by remember { mutableIntStateOf(0) }
     val vehicles = listOf("Generic OBD-II", "Tesla Model 3", "Ford F-150", "Porsche 911", "Semi Truck", "Nissan Leaf")
 
     Scaffold(

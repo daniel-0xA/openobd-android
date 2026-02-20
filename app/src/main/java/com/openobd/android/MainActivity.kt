@@ -37,8 +37,7 @@ class MainActivity : ComponentActivity() {
 
                 if (!isConnected) {
                     ConnectionOverlay(
-                        onConnected = { isConnected = true },
-                        onDismiss = {}
+                        onConnected = { isConnected = true }
                     )
                 } else {
                     val navController = rememberNavController()
@@ -143,7 +142,6 @@ class MainActivity : ComponentActivity() {
                             composable("dashboard") {
                                 DashboardScreen(
                                     onNavigateToDiagnostics = { navController.navigate("diagnostics") },
-                                    onNavigateToMaintenance = { navController.navigate("maintenance") },
                                     onDisconnect = { isConnected = false }
                                 )
                             }
