@@ -1,4 +1,4 @@
-package com.autodiag.android.components
+package com.openobd.android.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,7 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.autodiag.android.ui.theme.*
+import com.openobd.android.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

@@ -1,4 +1,4 @@
-package com.autodiag.android.components
+package com.openobd.android.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.autodiag.android.ui.theme.TextMuted
+import com.openobd.android.ui.theme.TextMuted
 
 @Composable
 fun CircularGauge(

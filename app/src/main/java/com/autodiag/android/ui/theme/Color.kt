@@ -1,4 +1,4 @@
-package com.autodiag.android.ui.theme
+package com.openobd.android.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

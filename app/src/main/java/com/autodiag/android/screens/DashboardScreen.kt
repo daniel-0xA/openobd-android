@@ -1,4 +1,4 @@
-package com.autodiag.android.screens
+package com.openobd.android.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.autodiag.android.ui.theme.*
+import com.openobd.android.ui.theme.*
 
 data class ActivityItem(
     val id: String,
@@ -55,7 +55,7 @@ fun DashboardScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "AutoDiag Dashboard",
+                    text = "OpenoOBD Dashboard",
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontWeight = FontWeight.Black,
                         color = Primary,

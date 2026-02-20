@@ -1,4 +1,4 @@
-package com.autodiag.android
+package com.openobd.android
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -24,15 +24,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.autodiag.android.components.ConnectionOverlay
-import com.autodiag.android.screens.*
-import com.autodiag.android.ui.theme.*
+import com.openobd.android.components.ConnectionOverlay
+import com.openobd.android.screens.*
+import com.openobd.android.ui.theme.*
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            AutoDiagTheme {
+            OpenoOBDTheme {
                 var isConnected by rememberSaveable { mutableStateOf(false) }
 
                 if (!isConnected) {

@@ -1,4 +1,4 @@
-package com.autodiag.android.screens
+package com.openobd.android.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.autodiag.android.ui.theme.*
+import com.openobd.android.ui.theme.*
 import kotlinx.coroutines.delay
 
 @Composable

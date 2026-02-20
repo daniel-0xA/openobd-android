@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace "com.autodiag.android"
+    namespace "com.openobd.android"
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.autodiag.android"
+        applicationId "com.openobd.android"
         minSdk 24
         targetSdk 34
         versionCode 1
