@@ -18,10 +18,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.autodiag.android.components.ConnectionOverlay
 import com.autodiag.android.screens.*
 import com.autodiag.android.ui.theme.*
@@ -45,88 +47,91 @@ class MainActivity : ComponentActivity() {
 
                     Scaffold(
                         bottomBar = {
-                            NavigationBar(
-                                containerColor = Card,
-                                contentColor = Text,
-                                tonalElevation = 8.dp,
-                                modifier = Modifier.height(80.dp)
-                            ) {
-                                NavigationBarItem(
-                                    selected = currentDestination?.route == "dashboard",
-                                    onClick = { 
-                                        navController.navigate("dashboard") {
-                                            popUpTo("dashboard") { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
-                                    icon = { Icon(Icons.Default.Dashboard, contentDescription = null, modifier = Modifier.size(24.dp)) },
-                                    label = { Text("Dash", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = Primary,
-                                        unselectedIconColor = TextMuted,
-                                        indicatorColor = Primary.copy(alpha = 0.1f),
-                                        selectedTextColor = Primary,
-                                        unselectedTextColor = TextMuted
+                            if (currentDestination?.route != null && 
+                                !currentDestination.route!!.startsWith("ecu_details")) {
+                                NavigationBar(
+                                    containerColor = Card,
+                                    contentColor = Text,
+                                    tonalElevation = 8.dp,
+                                    modifier = Modifier.height(80.dp)
+                                ) {
+                                    NavigationBarItem(
+                                        selected = currentDestination.route == "dashboard",
+                                        onClick = { 
+                                            navController.navigate("dashboard") {
+                                                popUpTo("dashboard") { saveState = true }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
+                                        },
+                                        icon = { Icon(Icons.Default.Dashboard, contentDescription = null, modifier = Modifier.size(24.dp)) },
+                                        label = { Text("Dash", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = Primary,
+                                            unselectedIconColor = TextMuted,
+                                            indicatorColor = Primary.copy(alpha = 0.1f),
+                                            selectedTextColor = Primary,
+                                            unselectedTextColor = TextMuted
+                                        )
                                     )
-                                )
-                                NavigationBarItem(
-                                    selected = currentDestination?.route == "ecu_list",
-                                    onClick = { 
-                                        navController.navigate("ecu_list") {
-                                            popUpTo("dashboard") { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
-                                    icon = { Icon(Icons.Default.List, contentDescription = null, modifier = Modifier.size(24.dp)) },
-                                    label = { Text("ECUs", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = Primary,
-                                        unselectedIconColor = TextMuted,
-                                        indicatorColor = Primary.copy(alpha = 0.1f),
-                                        selectedTextColor = Primary,
-                                        unselectedTextColor = TextMuted
+                                    NavigationBarItem(
+                                        selected = currentDestination.route == "ecu_list",
+                                        onClick = { 
+                                            navController.navigate("ecu_list") {
+                                                popUpTo("dashboard") { saveState = true }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
+                                        },
+                                        icon = { Icon(Icons.Default.List, contentDescription = null, modifier = Modifier.size(24.dp)) },
+                                        label = { Text("ECUs", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = Primary,
+                                            unselectedIconColor = TextMuted,
+                                            indicatorColor = Primary.copy(alpha = 0.1f),
+                                            selectedTextColor = Primary,
+                                            unselectedTextColor = TextMuted
+                                        )
                                     )
-                                )
-                                NavigationBarItem(
-                                    selected = currentDestination?.route == "live_metrics",
-                                    onClick = { 
-                                        navController.navigate("live_metrics") {
-                                            popUpTo("dashboard") { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
-                                    icon = { Icon(Icons.Default.ShowChart, contentDescription = null, modifier = Modifier.size(24.dp)) },
-                                    label = { Text("Live", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = Primary,
-                                        unselectedIconColor = TextMuted,
-                                        indicatorColor = Primary.copy(alpha = 0.1f),
-                                        selectedTextColor = Primary,
-                                        unselectedTextColor = TextMuted
+                                    NavigationBarItem(
+                                        selected = currentDestination.route == "live_metrics",
+                                        onClick = { 
+                                            navController.navigate("live_metrics") {
+                                                popUpTo("dashboard") { saveState = true }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
+                                        },
+                                        icon = { Icon(Icons.Default.ShowChart, contentDescription = null, modifier = Modifier.size(24.dp)) },
+                                        label = { Text("Live", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = Primary,
+                                            unselectedIconColor = TextMuted,
+                                            indicatorColor = Primary.copy(alpha = 0.1f),
+                                            selectedTextColor = Primary,
+                                            unselectedTextColor = TextMuted
+                                        )
                                     )
-                                )
-                                NavigationBarItem(
-                                    selected = currentDestination?.route == "settings",
-                                    onClick = { 
-                                        navController.navigate("settings") {
-                                            popUpTo("dashboard") { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
-                                    icon = { Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(24.dp)) },
-                                    label = { Text("Set", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = Primary,
-                                        unselectedIconColor = TextMuted,
-                                        indicatorColor = Primary.copy(alpha = 0.1f),
-                                        selectedTextColor = Primary,
-                                        unselectedTextColor = TextMuted
+                                    NavigationBarItem(
+                                        selected = currentDestination.route == "settings",
+                                        onClick = { 
+                                            navController.navigate("settings") {
+                                                popUpTo("dashboard") { saveState = true }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
+                                        },
+                                        icon = { Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(24.dp)) },
+                                        label = { Text("Set", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = Primary,
+                                            unselectedIconColor = TextMuted,
+                                            indicatorColor = Primary.copy(alpha = 0.1f),
+                                            selectedTextColor = Primary,
+                                            unselectedTextColor = TextMuted
+                                        )
                                     )
-                                )
+                                }
                             }
                         }
                     ) { innerPadding ->
@@ -143,7 +148,9 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             composable("ecu_list") {
-                                EcuListScreen()
+                                EcuListScreen(
+                                    onNavigateToDetails = { id -> navController.navigate("ecu_details/$id") }
+                                )
                             }
                             composable("live_metrics") {
                                 LiveMetricsScreen()
@@ -156,6 +163,16 @@ class MainActivity : ComponentActivity() {
                             }
                             composable("maintenance") {
                                 MaintenanceScreen()
+                            }
+                            composable(
+                                "ecu_details/{moduleId}",
+                                arguments = listOf(navArgument("moduleId") { type = NavType.StringType })
+                            ) { backStackEntry ->
+                                val moduleId = backStackEntry.arguments?.getString("moduleId") ?: ""
+                                EcuDetailsScreen(
+                                    moduleId = moduleId,
+                                    onBack = { navController.popBackStack() }
+                                )
                             }
                         }
                     }

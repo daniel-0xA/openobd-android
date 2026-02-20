@@ -38,7 +38,9 @@ data class EcuModule(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
-fun EcuListScreen() {
+fun EcuListScreen(
+    onNavigateToDetails: (String) -> Unit = {}
+) {
     val context = LocalContext.current
     val windowSizeClass = calculateWindowSizeClass(activity = context as Activity)
     val columns = when (windowSizeClass.widthSizeClass) {
@@ -105,7 +107,7 @@ fun EcuListScreen() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(modules) { module ->
-                    EcuItem(module)
+                    EcuItem(module, onClick = { onNavigateToDetails(module.id) })
                 }
             }
             
@@ -134,11 +136,11 @@ fun EcuListScreen() {
 }
 
 @Composable
-fun EcuItem(module: EcuModule) {
+fun EcuItem(module: EcuModule, onClick: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { /* Navigate to EcuDetails */ },
+            .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         color = Card,
         tonalElevation = 2.dp
