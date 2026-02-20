@@ -22,9 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.autodiag.android.ui.theme.*
 
-import com.autodiag.android.components.CircularGauge
-import com.autodiag.android.components.ConnectionOverlay
-
 data class ActivityItem(
     val id: String,
     val title: String,
@@ -53,19 +50,23 @@ fun DashboardScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "AutoDiag Dashboard",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = Primary
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Black,
+                        color = Primary,
+                        letterSpacing = (-0.5).sp
                     )
                 )
-                IconButton(onClick = onDisconnect) {
-                    Icon(Icons.Default.Logout, contentDescription = "Logout", tint = Text)
+                IconButton(
+                    onClick = onDisconnect,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Logout", tint = Text, modifier = Modifier.size(20.dp))
                 }
             }
         },
@@ -75,8 +76,8 @@ fun DashboardScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item {
                 StatusCard("Healthy", "Feb 19, 2026, 12:30 PM")
@@ -90,19 +91,21 @@ fun DashboardScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Bottom
                 ) {
                     Text(
                         text = "RECENT ACTIVITY",
                         style = MaterialTheme.typography.labelLarge.copy(
                             color = TextMuted,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.5.sp
                         )
                     )
-                    TextButton(onClick = { /* Clear History */ }) {
-                        Text("Clear History", color = TextMuted)
-                    }
+                    Text(
+                        text = "Clear History",
+                        modifier = Modifier.clickable { /* Clear History */ },
+                        style = MaterialTheme.typography.labelMedium.copy(color = TextMuted, fontWeight = FontWeight.Bold)
+                    )
                 }
             }
 
@@ -111,7 +114,7 @@ fun DashboardScreen(
             }
             
             item {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
@@ -126,35 +129,38 @@ fun StatusCard(status: String, lastScanned: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(Card, Background)
-                )
-            )
-            .padding(start = 6.dp)
-            .background(statusColor)
-            .padding(start = 0.dp)
-            .background(Card)
+            .background(Brush.horizontalGradient(listOf(statusColor, statusColor.copy(alpha = 0.5f))), alpha = 1f)
+            .padding(start = 6.dp) // Border left width
+            .clip(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp, topStart = 0.dp, bottomStart = 0.dp))
+            .background(Brush.verticalGradient(listOf(Card, Background)))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp),
-                tint = statusColor
-            )
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(statusColor.copy(alpha = 0.1f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = statusColor
+                )
+            }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1.0f)) {
                 Text(
                     text = "Vehicle Health: ${status.uppercase()}",
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = Text
+                        fontWeight = FontWeight.Black,
+                        color = Color.White
                     )
                 )
                 Text(
@@ -164,14 +170,14 @@ fun StatusCard(status: String, lastScanned: String) {
             }
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(statusColor.copy(alpha = 0.2f))
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(statusColor.copy(alpha = 0.15f))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Text(
                     text = status,
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Black,
                         color = statusColor
                     )
                 )
@@ -184,43 +190,44 @@ fun StatusCard(status: String, lastScanned: String) {
 fun StatsGrid() {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            GaugeCard("RPM", 850f, 8000f, Primary, "RPM", Modifier.weight(1f))
-            GaugeCard("COOLANT", 92f, 130f, Secondary, "°C", Modifier.weight(1f))
+            StatCard("RPM", "850", Primary, Icons.Default.Speed, Modifier.weight(1f))
+            StatCard("COOLANT", "92°C", Secondary, Icons.Default.Thermostat, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            GaugeCard("VOLTAGE", 14.2f, 18f, Warning, "V", Modifier.weight(1f))
-            GaugeCard("FUEL", 75f, 100f, Tertiary, "%", Modifier.weight(1f))
+            StatCard("VOLTAGE", "14.2V", Warning, Icons.Default.BatteryChargingFull, Modifier.weight(1f))
+            StatCard("FUEL", "75%", Tertiary, Icons.Default.DirectionsCar, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-fun GaugeCard(label: String, value: Float, max: Float, color: Color, unit: String, modifier: Modifier = Modifier) {
+fun StatCard(label: String, value: String, color: Color, icon: ImageVector, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = Card
+        shape = RoundedCornerShape(16.dp),
+        color = Card,
+        tonalElevation = 2.dp
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.padding(20.dp),
+            horizontalAlignment = Alignment.Start
         ) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(
                     color = TextMuted,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Black,
                     letterSpacing = 1.sp
                 )
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            CircularGauge(
-                value = value,
-                max = max,
-                color = color,
-                size = 100.dp,
-                strokeWidth = 8.dp,
-                unit = unit
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.Black,
+                    color = Color.White
+                )
             )
         }
     }
@@ -230,7 +237,7 @@ fun GaugeCard(label: String, value: Float, max: Float, color: Color, unit: Strin
 fun ActivityCard(item: ActivityItem, onClick: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         color = Card
     ) {
         Row(
@@ -241,8 +248,8 @@ fun ActivityCard(item: ActivityItem, onClick: () -> Unit) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .background(item.color.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -250,10 +257,13 @@ fun ActivityCard(item: ActivityItem, onClick: () -> Unit) {
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = item.title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, color = Text))
+                Text(text = item.title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, color = Color.White))
                 Text(text = item.desc, style = MaterialTheme.typography.bodySmall.copy(color = TextMuted))
             }
-            Text(text = item.time, style = MaterialTheme.typography.labelSmall.copy(color = TextMuted))
+            Text(
+                text = item.time, 
+                style = MaterialTheme.typography.labelSmall.copy(color = TextMuted, fontWeight = FontWeight.Bold)
+            )
         }
     }
 }

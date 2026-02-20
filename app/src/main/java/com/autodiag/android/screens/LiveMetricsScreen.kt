@@ -1,6 +1,7 @@
 package com.autodiag.android.screens
 
 import android.app.Activity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -41,25 +42,35 @@ fun LiveMetricsScreen() {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 32.dp),
+                    .padding(vertical = 40.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(Icons.Default.ShowChart, null, tint = Secondary, modifier = Modifier.size(48.dp))
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Secondary.copy(alpha = 0.1f),
+                    modifier = Modifier.size(64.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.ShowChart, null, tint = Secondary, modifier = Modifier.size(32.dp))
+                    }
+                }
                 Text(
                     text = "Real-time OBD-II Stream",
-                    style = MaterialTheme.typography.titleLarge.copy(
+                    style = MaterialTheme.typography.headlineSmall.copy(
                         color = Color.White,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = (-0.5).sp
                     ),
-                    modifier = Modifier.padding(top = 16.dp)
+                    modifier = Modifier.padding(top = 20.dp)
                 )
                 Text(
                     text = "PROFILE: GENERIC | UNITS: METRIC",
                     style = MaterialTheme.typography.labelSmall.copy(
                         color = TextMuted,
-                        letterSpacing = 1.sp
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
                     ),
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = 12.dp)
                 )
             }
         },
@@ -70,15 +81,15 @@ fun LiveMetricsScreen() {
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            contentPadding = PaddingValues(bottom = 20.dp)
         ) {
             item {
                 MetricGaugeCard("ENGINE RPM", rpm, 8000f, Primary, "RPM", "0 - 8K")
             }
             item {
-                MetricGaugeCard("COOLANT", temp, 120f, Secondary, "°C", "20 - 120")
+                MetricGaugeCard("COOLANT TEMP", temp, 120f, Secondary, "°C", "20 - 120")
             }
             item {
                 MetricGaugeCard("ENGINE LOAD", 18f, 100f, Tertiary, "%", "0% - 100%")
@@ -100,40 +111,54 @@ fun MetricGaugeCard(
     range: String
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         color = Card,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        tonalElevation = 4.dp
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    color = TextMuted,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
-                ),
-                modifier = Modifier.padding(bottom = 20.dp)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(bottom = 24.dp)
+            ) {
+                Box(modifier = Modifier.size(8.dp).background(color, RoundedCornerShape(4.dp)))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = TextMuted,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 1.5.sp
+                    )
+                )
+            }
             
             CircularGauge(
                 value = value,
                 max = max,
                 color = color,
-                size = 140.dp,
+                size = 160.dp,
+                strokeWidth = 12.dp,
                 unit = unit
             )
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 16.dp),
+                    .padding(top = 24.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(range.split(" - ")[0], style = MaterialTheme.typography.labelSmall.copy(color = TextMuted))
-                Text(range.split(" - ")[1], style = MaterialTheme.typography.labelSmall.copy(color = TextMuted))
+                Text(
+                    text = range.split(" - ")[0], 
+                    style = MaterialTheme.typography.labelSmall.copy(color = TextMuted, fontWeight = FontWeight.Bold)
+                )
+                Text(
+                    text = range.split(" - ")[1], 
+                    style = MaterialTheme.typography.labelSmall.copy(color = TextMuted, fontWeight = FontWeight.Bold)
+                )
             }
         }
     }

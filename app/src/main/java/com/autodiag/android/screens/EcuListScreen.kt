@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material3.*
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.*
@@ -35,6 +36,7 @@ data class EcuModule(
     val icon: ImageVector
 )
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun EcuListScreen() {
     val context = LocalContext.current
@@ -73,57 +75,56 @@ fun EcuListScreen() {
 
     Scaffold(
         topBar = {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp)) {
                 Text(
                     text = "ACTIVE ECU NETWORK",
                     style = MaterialTheme.typography.labelLarge.copy(
                         color = TextMuted,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 1.5.sp
                     )
                 )
             }
         },
         containerColor = Background
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize(),
-            contentAlignment = Alignment.TopCenter
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(
-                modifier = (if (isExpanded) Modifier.widthIn(max = 1200.dp) else Modifier.fillMaxWidth())
-                    .fillMaxHeight()
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columns),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 20.dp)
+                    .then(if (isExpanded) Modifier.widthIn(max = 1200.dp) else Modifier.fillMaxWidth()),
+                contentPadding = PaddingValues(bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(columns),
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 16.dp),
-                    contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(modules) { module ->
-                        EcuItem(module)
-                    }
+                items(modules) { module ->
+                    EcuItem(module)
                 }
-
+            }
+            
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = Card
+            ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Card)
-                        .padding(16.dp),
+                    modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Icon(Icons.Default.Link, null, tint = Secondary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Link, null, tint = Secondary, modifier = Modifier.size(20.dp))
                     Text(
                         text = "Scanning all 127 available addresses on CAN High-Speed bus...",
-                        style = MaterialTheme.typography.labelSmall.copy(color = TextMuted),
+                        style = MaterialTheme.typography.labelSmall.copy(color = TextMuted, fontWeight = FontWeight.Bold),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -138,47 +139,60 @@ fun EcuItem(module: EcuModule) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable { /* Navigate to EcuDetails */ },
-        shape = RoundedCornerShape(12.dp),
-        color = Card
+        shape = RoundedCornerShape(16.dp),
+        color = Card,
+        tonalElevation = 2.dp
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                module.icon,
-                contentDescription = null,
-                tint = if (module.status == "Online") Primary else TextMuted,
-                modifier = Modifier.size(24.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (module.status == "Online") Primary.copy(alpha = 0.1f) else TextMuted.copy(alpha = 0.1f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    module.icon,
+                    contentDescription = null,
+                    tint = if (module.status == "Online") Primary else TextMuted,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = module.name,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = Color.White, fontWeight = FontWeight.SemiBold)
+                    style = MaterialTheme.typography.bodyMedium.copy(color = Color.White, fontWeight = FontWeight.Bold)
                 )
                 Text(
                     text = module.protocol,
-                    style = MaterialTheme.typography.labelSmall.copy(color = TextMuted)
+                    style = MaterialTheme.typography.labelSmall.copy(color = TextMuted, fontWeight = FontWeight.Medium)
                 )
             }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = module.address,
-                    style = MaterialTheme.typography.labelSmall.copy(color = TextMuted)
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = TextMuted, 
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
                 )
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(if (module.status == "Online") Success.copy(alpha = 0.2f) else TextMuted.copy(alpha = 0.2f))
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(if (module.status == "Online") Success.copy(alpha = 0.15f) else TextMuted.copy(alpha = 0.15f))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = module.status.uppercase(),
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Black,
                             color = if (module.status == "Online") Success else TextMuted,
-                            fontSize = 8.sp
+                            fontSize = 9.sp
                         )
                     )
                 }

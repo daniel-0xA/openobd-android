@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.autodiag.android.ui.theme.*
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen() {
     var unitsImperial by remember { mutableStateOf(false) }
@@ -29,7 +31,14 @@ fun SettingsScreen() {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Settings", color = Primary, fontWeight = FontWeight.Bold) },
+                title = { 
+                    Text(
+                        "Settings", 
+                        color = Primary, 
+                        fontWeight = FontWeight.Black, 
+                        letterSpacing = (-0.5).sp
+                    ) 
+                },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Background)
             )
         },
@@ -39,8 +48,9 @@ fun SettingsScreen() {
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+            contentPadding = PaddingValues(bottom = 24.dp)
         ) {
             item {
                 SettingsSection("PREFERENCES") {
@@ -52,7 +62,7 @@ fun SettingsScreen() {
                             onCheckedChange = { unitsImperial = it },
                             color = Secondary
                         )
-                        HorizontalDivider(color = Border, thickness = 1.dp)
+                        HorizontalDivider(color = Border, thickness = 1.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         SettingsToggleItem(
                             icon = Icons.Default.Settings,
                             label = "Dark Mode",
@@ -60,7 +70,7 @@ fun SettingsScreen() {
                             onCheckedChange = { darkMode = it },
                             color = Tertiary
                         )
-                        HorizontalDivider(color = Border, thickness = 1.dp)
+                        HorizontalDivider(color = Border, thickness = 1.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         SettingsSelectorItem(
                             icon = Icons.Default.DirectionsCar,
                             label = "Vehicle Profile",
@@ -81,7 +91,7 @@ fun SettingsScreen() {
                             onClick = { /* Handle Reset */ },
                             color = Danger
                         )
-                        HorizontalDivider(color = Border, thickness = 1.dp)
+                        HorizontalDivider(color = Border, thickness = 1.dp, modifier = Modifier.padding(horizontal = 16.dp))
                         SettingsInfoItem(
                             icon = Icons.Default.Info,
                             label = "App Version",
@@ -93,10 +103,14 @@ fun SettingsScreen() {
             }
 
             item {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxWidth().padding(top = 20.dp), contentAlignment = Alignment.Center) {
                     Text(
                         text = "AutoDiag Prototype - Developer Edition",
-                        style = MaterialTheme.typography.labelSmall.copy(color = FooterText)
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = FooterText,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        )
                     )
                 }
             }
@@ -111,15 +125,16 @@ fun SettingsSection(title: String, content: @Composable () -> Unit) {
             text = title,
             style = MaterialTheme.typography.labelLarge.copy(
                 color = TextMuted,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.5.sp
             ),
-            modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
+            modifier = Modifier.padding(start = 8.dp, bottom = 12.dp)
         )
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(20.dp),
             color = Card,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            tonalElevation = 2.dp
         ) {
             content()
         }
@@ -137,14 +152,19 @@ fun SettingsToggleItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(20.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Box(
+                modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(color.copy(alpha = 0.1f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = color, modifier = Modifier.size(18.dp))
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
         Switch(
             checked = checked,
@@ -171,17 +191,22 @@ fun SettingsSelectorItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(16.dp),
+            .padding(20.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Box(
+                modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(color.copy(alpha = 0.1f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = color, modifier = Modifier.size(18.dp))
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(value, color = TextMuted, fontSize = 14.sp)
+            Text(value, color = TextMuted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             Icon(Icons.Default.ChevronRight, null, tint = TextMuted, modifier = Modifier.size(16.dp))
         }
     }
@@ -198,12 +223,17 @@ fun SettingsActionItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(16.dp),
+            .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(label, color = color, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Box(
+            modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(color.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, null, tint = color, modifier = Modifier.size(18.dp))
+        }
+        Spacer(modifier = Modifier.width(16.dp))
+        Text(label, color = color, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -217,15 +247,20 @@ fun SettingsInfoItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(20.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Box(
+                modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(color.copy(alpha = 0.1f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = color, modifier = Modifier.size(18.dp))
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
-        Text(value, color = TextMuted, fontSize = 14.sp)
+        Text(value, color = TextMuted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }

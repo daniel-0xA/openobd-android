@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -34,24 +35,27 @@ fun CircularGauge(
 ) {
     val animatedValue by animateFloatAsState(
         targetValue = value,
-        animationSpec = tween(durationMillis = 500)
+        animationSpec = tween(durationMillis = 1000)
     )
 
-    val normalizedValue = (value - min).coerceIn(0f, max - min)
+    val normalizedValue = (animatedValue - min).coerceIn(0f, max - min)
     val sweepAngle = (normalizedValue / (max - min)) * 360f
 
     val strokeWidthPx = with(LocalDensity.current) { strokeWidth.toPx() }
-    val sizePx = with(LocalDensity.current) { size.toPx() }
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(size)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val diameter = size.toPx() - strokeWidthPx
-            val topLeftOffset = Offset(strokeWidthPx / 2, strokeWidthPx / 2)
-            val center = Offset(size.toPx() / 2, size.toPx() / 2)
+            val diameter = this.size.minDimension - strokeWidthPx
+            val topLeftOffset = Offset(
+                (this.size.width - diameter) / 2,
+                (this.size.height - diameter) / 2
+            )
+            val center = Offset(this.size.width / 2, this.size.height / 2)
 
+            // Background Track
             drawArc(
                 color = Color.White.copy(alpha = 0.05f),
                 startAngle = 0f,
@@ -62,8 +66,22 @@ fun CircularGauge(
                 style = Stroke(width = strokeWidthPx)
             )
 
+            // Outer Glow ring
+            drawCircle(
+                color = color.copy(alpha = 0.15f),
+                radius = (diameter / 2) + strokeWidthPx,
+                center = center,
+                style = Stroke(width = 1.dp.toPx())
+            )
+
+            // Active Progress Arc
             drawArc(
-                color = color,
+                brush = Brush.sweepGradient(
+                    0.0f to color.copy(alpha = 0.5f),
+                    0.5f to color,
+                    1.0f to color.copy(alpha = 0.5f),
+                    center = center
+                ),
                 startAngle = -90f,
                 sweepAngle = sweepAngle,
                 useCenter = false,
@@ -72,11 +90,12 @@ fun CircularGauge(
                 style = Stroke(width = strokeWidthPx, cap = StrokeCap.Round)
             )
             
+            // Inner decorative ring
             drawCircle(
-                color = color.copy(alpha = 0.2f),
-                radius = (diameter / 2) + (strokeWidthPx / 2) + 2.dp.toPx(),
+                color = Color.White.copy(alpha = 0.02f),
+                radius = (diameter / 2) - strokeWidthPx,
                 center = center,
-                style = Stroke(width = 1.dp.toPx())
+                style = Stroke(width = 0.5.dp.toPx())
             )
         }
 
@@ -87,8 +106,9 @@ fun CircularGauge(
             Text(
                 text = if (unit == "V") String.format("%.1f", animatedValue) else String.format("%.0f", animatedValue),
                 style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = color
+                    fontWeight = FontWeight.ExtraBold,
+                    color = color,
+                    letterSpacing = (-1).sp
                 )
             )
             if (unit.isNotEmpty()) {
@@ -97,7 +117,7 @@ fun CircularGauge(
                     style = MaterialTheme.typography.labelSmall.copy(
                         color = TextMuted,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
+                        letterSpacing = 2.sp
                     )
                 )
             }

@@ -3,7 +3,9 @@ package com.autodiag.android
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.List
@@ -11,12 +13,15 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.runtime.saveable.rememberSaveable
 import com.autodiag.android.components.ConnectionOverlay
 import com.autodiag.android.screens.*
 import com.autodiag.android.ui.theme.*
@@ -42,7 +47,9 @@ class MainActivity : ComponentActivity() {
                         bottomBar = {
                             NavigationBar(
                                 containerColor = Card,
-                                contentColor = Text
+                                contentColor = Text,
+                                tonalElevation = 8.dp,
+                                modifier = Modifier.height(80.dp)
                             ) {
                                 NavigationBarItem(
                                     selected = currentDestination?.route == "dashboard",
@@ -53,12 +60,14 @@ class MainActivity : ComponentActivity() {
                                             restoreState = true
                                         }
                                     },
-                                    icon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
-                                    label = { Text("Dash") },
+                                    icon = { Icon(Icons.Default.Dashboard, contentDescription = null, modifier = Modifier.size(24.dp)) },
+                                    label = { Text("Dash", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = Primary,
                                         unselectedIconColor = TextMuted,
-                                        indicatorColor = Primary.copy(alpha = 0.1f)
+                                        indicatorColor = Primary.copy(alpha = 0.1f),
+                                        selectedTextColor = Primary,
+                                        unselectedTextColor = TextMuted
                                     )
                                 )
                                 NavigationBarItem(
@@ -70,12 +79,14 @@ class MainActivity : ComponentActivity() {
                                             restoreState = true
                                         }
                                     },
-                                    icon = { Icon(Icons.Default.List, contentDescription = null) },
-                                    label = { Text("ECUs") },
+                                    icon = { Icon(Icons.Default.List, contentDescription = null, modifier = Modifier.size(24.dp)) },
+                                    label = { Text("ECUs", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = Primary,
                                         unselectedIconColor = TextMuted,
-                                        indicatorColor = Primary.copy(alpha = 0.1f)
+                                        indicatorColor = Primary.copy(alpha = 0.1f),
+                                        selectedTextColor = Primary,
+                                        unselectedTextColor = TextMuted
                                     )
                                 )
                                 NavigationBarItem(
@@ -87,12 +98,14 @@ class MainActivity : ComponentActivity() {
                                             restoreState = true
                                         }
                                     },
-                                    icon = { Icon(Icons.Default.ShowChart, contentDescription = null) },
-                                    label = { Text("Live") },
+                                    icon = { Icon(Icons.Default.ShowChart, contentDescription = null, modifier = Modifier.size(24.dp)) },
+                                    label = { Text("Live", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = Primary,
                                         unselectedIconColor = TextMuted,
-                                        indicatorColor = Primary.copy(alpha = 0.1f)
+                                        indicatorColor = Primary.copy(alpha = 0.1f),
+                                        selectedTextColor = Primary,
+                                        unselectedTextColor = TextMuted
                                     )
                                 )
                                 NavigationBarItem(
@@ -104,12 +117,14 @@ class MainActivity : ComponentActivity() {
                                             restoreState = true
                                         }
                                     },
-                                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                    label = { Text("Set") },
+                                    icon = { Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(24.dp)) },
+                                    label = { Text("Set", fontWeight = FontWeight.Bold, fontSize = 10.sp) },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = Primary,
                                         unselectedIconColor = TextMuted,
-                                        indicatorColor = Primary.copy(alpha = 0.1f)
+                                        indicatorColor = Primary.copy(alpha = 0.1f),
+                                        selectedTextColor = Primary,
+                                        unselectedTextColor = TextMuted
                                     )
                                 )
                             }
