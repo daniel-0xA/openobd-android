@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,25 +38,13 @@ data class ActivityItem(
 @Composable
 fun DashboardScreen(
     onNavigateToDiagnostics: () -> Unit = {},
-    onNavigateToMaintenance: () -> Unit = {}
+    onNavigateToMaintenance: () -> Unit = {},
+    onDisconnect: () -> Unit = {}
 ) {
-    var showConnectionOverlay by remember { mutableStateOf(true) }
-    var isConnected by remember { mutableStateOf(false) }
-
     val scans = remember {
         listOf(
             ActivityItem("1", "Full System Scan", "All systems normal", "12:30 PM", Success, Icons.Default.CheckCircle, "Healthy"),
             ActivityItem("2", "System Check (Faults Found)", "2 diagnostic trouble code(s)", "10:15 AM", Danger, Icons.Default.Error, "Faulty")
-        )
-    }
-
-    if (showConnectionOverlay) {
-        ConnectionOverlay(
-            onConnected = { 
-                isConnected = true
-                showConnectionOverlay = false 
-            },
-            onDismiss = { /* Handle dismiss if needed */ }
         )
     }
 
@@ -75,7 +64,7 @@ fun DashboardScreen(
                         color = Primary
                     )
                 )
-                IconButton(onClick = { /* Handle Disconnect */ }) {
+                IconButton(onClick = onDisconnect) {
                     Icon(Icons.Default.Logout, contentDescription = "Logout", tint = Text)
                 }
             }

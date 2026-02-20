@@ -16,6 +16,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.autodiag.android.components.ConnectionOverlay
 import com.autodiag.android.screens.*
 import com.autodiag.android.ui.theme.*
 
@@ -24,88 +26,122 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             AutoDiagTheme {
-                val navController = rememberNavController()
-                val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentDestination = navBackStackEntry?.destination
+                var isConnected by rememberSaveable { mutableStateOf(false) }
 
-                Scaffold(
-                    bottomBar = {
-                        NavigationBar(
-                            containerColor = Card,
-                            contentColor = Text
+                if (!isConnected) {
+                    ConnectionOverlay(
+                        onConnected = { isConnected = true },
+                        onDismiss = {}
+                    )
+                } else {
+                    val navController = rememberNavController()
+                    val navBackStackEntry by navController.currentBackStackEntryAsState()
+                    val currentDestination = navBackStackEntry?.destination
+
+                    Scaffold(
+                        bottomBar = {
+                            NavigationBar(
+                                containerColor = Card,
+                                contentColor = Text
+                            ) {
+                                NavigationBarItem(
+                                    selected = currentDestination?.route == "dashboard",
+                                    onClick = { 
+                                        navController.navigate("dashboard") {
+                                            popUpTo("dashboard") { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
+                                    label = { Text("Dash") },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Primary,
+                                        unselectedIconColor = TextMuted,
+                                        indicatorColor = Primary.copy(alpha = 0.1f)
+                                    )
+                                )
+                                NavigationBarItem(
+                                    selected = currentDestination?.route == "ecu_list",
+                                    onClick = { 
+                                        navController.navigate("ecu_list") {
+                                            popUpTo("dashboard") { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = { Icon(Icons.Default.List, contentDescription = null) },
+                                    label = { Text("ECUs") },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Primary,
+                                        unselectedIconColor = TextMuted,
+                                        indicatorColor = Primary.copy(alpha = 0.1f)
+                                    )
+                                )
+                                NavigationBarItem(
+                                    selected = currentDestination?.route == "live_metrics",
+                                    onClick = { 
+                                        navController.navigate("live_metrics") {
+                                            popUpTo("dashboard") { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = { Icon(Icons.Default.ShowChart, contentDescription = null) },
+                                    label = { Text("Live") },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Primary,
+                                        unselectedIconColor = TextMuted,
+                                        indicatorColor = Primary.copy(alpha = 0.1f)
+                                    )
+                                )
+                                NavigationBarItem(
+                                    selected = currentDestination?.route == "settings",
+                                    onClick = { 
+                                        navController.navigate("settings") {
+                                            popUpTo("dashboard") { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                    label = { Text("Set") },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Primary,
+                                        unselectedIconColor = TextMuted,
+                                        indicatorColor = Primary.copy(alpha = 0.1f)
+                                    )
+                                )
+                            }
+                        }
+                    ) { innerPadding ->
+                        NavHost(
+                            navController = navController, 
+                            startDestination = "dashboard",
+                            modifier = Modifier.padding(innerPadding)
                         ) {
-                            NavigationBarItem(
-                                selected = currentDestination?.route == "dashboard",
-                                onClick = { navController.navigate("dashboard") },
-                                icon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
-                                label = { Text("Dash") },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Primary,
-                                    unselectedIconColor = TextMuted,
-                                    indicatorColor = Primary.copy(alpha = 0.1f)
+                            composable("dashboard") {
+                                DashboardScreen(
+                                    onNavigateToDiagnostics = { navController.navigate("diagnostics") },
+                                    onNavigateToMaintenance = { navController.navigate("maintenance") },
+                                    onDisconnect = { isConnected = false }
                                 )
-                            )
-                            NavigationBarItem(
-                                selected = currentDestination?.route == "ecu_list",
-                                onClick = { navController.navigate("ecu_list") },
-                                icon = { Icon(Icons.Default.List, contentDescription = null) },
-                                label = { Text("ECUs") },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Primary,
-                                    unselectedIconColor = TextMuted,
-                                    indicatorColor = Primary.copy(alpha = 0.1f)
-                                )
-                            )
-                            NavigationBarItem(
-                                selected = currentDestination?.route == "live_metrics",
-                                onClick = { navController.navigate("live_metrics") },
-                                icon = { Icon(Icons.Default.ShowChart, contentDescription = null) },
-                                label = { Text("Live") },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Primary,
-                                    unselectedIconColor = TextMuted,
-                                    indicatorColor = Primary.copy(alpha = 0.1f)
-                                )
-                            )
-                            NavigationBarItem(
-                                selected = currentDestination?.route == "settings",
-                                onClick = { navController.navigate("settings") },
-                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                label = { Text("Set") },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Primary,
-                                    unselectedIconColor = TextMuted,
-                                    indicatorColor = Primary.copy(alpha = 0.1f)
-                                )
-                            )
-                        }
-                    }
-                ) { innerPadding ->
-                    NavHost(
-                        navController = navController, 
-                        startDestination = "dashboard",
-                        modifier = Modifier.padding(innerPadding)
-                    ) {
-                        composable("dashboard") {
-                            DashboardScreen(
-                                onNavigateToDiagnostics = { navController.navigate("diagnostics") },
-                                onNavigateToMaintenance = { navController.navigate("maintenance") }
-                            )
-                        }
-                        composable("ecu_list") {
-                            EcuListScreen()
-                        }
-                        composable("live_metrics") {
-                            LiveMetricsScreen()
-                        }
-                        composable("settings") {
-                            SettingsScreen()
-                        }
-                        composable("diagnostics") {
-                            DiagnosticsScreen()
-                        }
-                        composable("maintenance") {
-                            MaintenanceScreen()
+                            }
+                            composable("ecu_list") {
+                                EcuListScreen()
+                            }
+                            composable("live_metrics") {
+                                LiveMetricsScreen()
+                            }
+                            composable("settings") {
+                                SettingsScreen()
+                            }
+                            composable("diagnostics") {
+                                DiagnosticsScreen()
+                            }
+                            composable("maintenance") {
+                                MaintenanceScreen()
+                            }
                         }
                     }
                 }
