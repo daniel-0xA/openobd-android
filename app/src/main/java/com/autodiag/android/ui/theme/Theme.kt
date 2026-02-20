@@ -30,13 +30,13 @@ private val LightColorScheme = lightColorScheme(
     primary = Primary,
     secondary = Secondary,
     tertiary = Tertiary,
-    background = Color(0xFFF0F2F5),
+    background = LightBackground,
     surface = Color.White,
     onPrimary = Color.Black,
     onSecondary = Color.Black,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1E21),
-    onSurface = Color(0xFF1C1E21),
+    onBackground = LightText,
+    onSurface = LightText,
     error = Danger
 )
 

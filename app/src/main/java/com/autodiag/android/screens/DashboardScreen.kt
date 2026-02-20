@@ -1,6 +1,7 @@
 package com.autodiag.android.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.autodiag.android.ui.theme.*
 
+import com.autodiag.android.components.CircularGauge
+import com.autodiag.android.components.ConnectionOverlay
+
 data class ActivityItem(
     val id: String,
     val title: String,
@@ -31,11 +35,27 @@ data class ActivityItem(
 )
 
 @Composable
-fun DashboardScreen() {
+fun DashboardScreen(
+    onNavigateToDiagnostics: () -> Unit = {},
+    onNavigateToMaintenance: () -> Unit = {}
+) {
+    var showConnectionOverlay by remember { mutableStateOf(true) }
+    var isConnected by remember { mutableStateOf(false) }
+
     val scans = remember {
         listOf(
             ActivityItem("1", "Full System Scan", "All systems normal", "12:30 PM", Success, Icons.Default.CheckCircle, "Healthy"),
             ActivityItem("2", "System Check (Faults Found)", "2 diagnostic trouble code(s)", "10:15 AM", Danger, Icons.Default.Error, "Faulty")
+        )
+    }
+
+    if (showConnectionOverlay) {
+        ConnectionOverlay(
+            onConnected = { 
+                isConnected = true
+                showConnectionOverlay = false 
+            },
+            onDismiss = { /* Handle dismiss if needed */ }
         )
     }
 
@@ -98,7 +118,7 @@ fun DashboardScreen() {
             }
 
             items(scans) { scan ->
-                ActivityCard(scan)
+                ActivityCard(scan, onClick = onNavigateToDiagnostics)
             }
             
             item {
@@ -175,18 +195,18 @@ fun StatusCard(status: String, lastScanned: String) {
 fun StatsGrid() {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            StatCard("RPM", "850", Primary, Icons.Default.Speed, Modifier.weight(1f))
-            StatCard("COOLANT", "92°C", Secondary, Icons.Default.Thermostat, Modifier.weight(1f))
+            GaugeCard("RPM", 850f, 8000f, Primary, "RPM", Modifier.weight(1f))
+            GaugeCard("COOLANT", 92f, 130f, Secondary, "°C", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            StatCard("VOLTAGE", "14.2V", Warning, Icons.Default.BatteryChargingFull, Modifier.weight(1f))
-            StatCard("FUEL", "75%", Tertiary, Icons.Default.DirectionsCar, Modifier.weight(1f))
+            GaugeCard("VOLTAGE", 14.2f, 18f, Warning, "V", Modifier.weight(1f))
+            GaugeCard("FUEL", 75f, 100f, Tertiary, "%", Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-fun StatCard(label: String, value: String, color: Color, icon: ImageVector, modifier: Modifier = Modifier) {
+fun GaugeCard(label: String, value: Float, max: Float, color: Color, unit: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
@@ -196,8 +216,6 @@ fun StatCard(label: String, value: String, color: Color, icon: ImageVector, modi
             modifier = Modifier.padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(
@@ -206,21 +224,23 @@ fun StatCard(label: String, value: String, color: Color, icon: ImageVector, modi
                     letterSpacing = 1.sp
                 )
             )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = Text
-                )
+            Spacer(modifier = Modifier.height(8.dp))
+            CircularGauge(
+                value = value,
+                max = max,
+                color = color,
+                size = 100.dp,
+                strokeWidth = 8.dp,
+                unit = unit
             )
         }
     }
 }
 
 @Composable
-fun ActivityCard(item: ActivityItem) {
+fun ActivityCard(item: ActivityItem, onClick: () -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
         shape = RoundedCornerShape(12.dp),
         color = Card
     ) {

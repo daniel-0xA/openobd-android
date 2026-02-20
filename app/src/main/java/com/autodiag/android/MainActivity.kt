@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -14,8 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.autodiag.android.screens.DashboardScreen
-import com.autodiag.android.screens.EcuListScreen
+import com.autodiag.android.screens.*
 import com.autodiag.android.ui.theme.*
 
 class MainActivity : ComponentActivity() {
@@ -37,7 +38,7 @@ class MainActivity : ComponentActivity() {
                                 selected = currentDestination?.route == "dashboard",
                                 onClick = { navController.navigate("dashboard") },
                                 icon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
-                                label = { Text("Dashboard") },
+                                label = { Text("Dash") },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = Primary,
                                     unselectedIconColor = TextMuted,
@@ -55,6 +56,28 @@ class MainActivity : ComponentActivity() {
                                     indicatorColor = Primary.copy(alpha = 0.1f)
                                 )
                             )
+                            NavigationBarItem(
+                                selected = currentDestination?.route == "live_metrics",
+                                onClick = { navController.navigate("live_metrics") },
+                                icon = { Icon(Icons.Default.ShowChart, contentDescription = null) },
+                                label = { Text("Live") },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = Primary,
+                                    unselectedIconColor = TextMuted,
+                                    indicatorColor = Primary.copy(alpha = 0.1f)
+                                )
+                            )
+                            NavigationBarItem(
+                                selected = currentDestination?.route == "settings",
+                                onClick = { navController.navigate("settings") },
+                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                label = { Text("Set") },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = Primary,
+                                    unselectedIconColor = TextMuted,
+                                    indicatorColor = Primary.copy(alpha = 0.1f)
+                                )
+                            )
                         }
                     }
                 ) { innerPadding ->
@@ -64,10 +87,25 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding)
                     ) {
                         composable("dashboard") {
-                            DashboardScreen()
+                            DashboardScreen(
+                                onNavigateToDiagnostics = { navController.navigate("diagnostics") },
+                                onNavigateToMaintenance = { navController.navigate("maintenance") }
+                            )
                         }
                         composable("ecu_list") {
                             EcuListScreen()
+                        }
+                        composable("live_metrics") {
+                            LiveMetricsScreen()
+                        }
+                        composable("settings") {
+                            SettingsScreen()
+                        }
+                        composable("diagnostics") {
+                            DiagnosticsScreen()
+                        }
+                        composable("maintenance") {
+                            MaintenanceScreen()
                         }
                     }
                 }
